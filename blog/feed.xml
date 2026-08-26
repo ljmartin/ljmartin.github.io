@@ -5,11 +5,40 @@
   <link>https://ljmartin.github.io/</link>
   <description>Compchem side projects and code snippets</description>
   <language>en</language>
-  <lastBuildDate>Wed, 19 Aug 2026 00:00:00 +0000</lastBuildDate>
+  <lastBuildDate>Wed, 26 Aug 2026 00:00:00 +0000</lastBuildDate>
+   <item>
+     <title>Follow me on RSS!</title>
+     <link>https://ljmartin.github.io/blog/36_follow-me-on-rss.html</link>
+     <guid isPermaLink="true">https://ljmartin.github.io/blog/36_follow-me-on-rss.html</guid>
+     <pubDate>Wed, 26 Aug 2026 00:00:00 +0000</pubDate>
+     <content:encoded><![CDATA[<h1 id="follow-me-on-rss">Follow me on RSS!</h1>
+<p>RSS feed link: https://ljmartin.github.io/blog/feed.xml</p>
+<p>I’m sure twitter still has a compchem/ML community, but it’s history
+is too divisive for many to keep using it. Bluesky is nice, but lame.
+LinkedIn is bad, and every post is more AI than human. Even if you
+disagree, these all distract from our vibrant social and family lives
+with memes, AI hype, or AI doomerism for bluesky.</p>
+<p>Nevertheless, we can hopefully keep the old ways alive by being
+intentional about using RSS, from the better days of blogging. This way,
+we can follow only those who delight us - no engagement slop.</p>
+<p>It took a while to set up an RSS feed here, since there’s no RSS
+plugin for raw html. Thanks to <a
+href="https://ljmartin.github.io/blog/35_blogs-in-markdown.html">blogs
+in markdown</a>, new blog content is now written in markdown files, a
+consistent easy-to-parse format, so I had DeepSeek V4 Flash write a
+script using pandoc to convert the most recent of these to an RSS file.
+You should be able to point NetNewsWire, for example, at <a
+href="https://ljmartin.github.io/blog.html">https://ljmartin.github.io/blog.html</a>
+or <a href="https://ljmartin.github.io">https://ljmartin.github.io</a>
+to add the feed. Or use the .xml file linked at the top of this
+post.</p>
+<p>The surest way to find out if the script is working is to make some
+new posts, so here goes.</p>]]></content:encoded>
+   </item>
    <item>
      <title>Writing blogs in markdown</title>
-     <link>https://ljmartin.github.io/blog/blogs-in-markdown.html</link>
-     <guid isPermaLink="true">https://ljmartin.github.io/blog/blogs-in-markdown.html</guid>
+     <link>https://ljmartin.github.io/blog/35_blogs-in-markdown.html</link>
+     <guid isPermaLink="true">https://ljmartin.github.io/blog/35_blogs-in-markdown.html</guid>
      <pubDate>Thu, 20 Aug 2026 00:00:00 +0000</pubDate>
      <content:encoded><![CDATA[<h1 id="writing-blogs-in-markdown">Writing blogs in markdown</h1>
 <p>Previously, web files for this blog were written in emacs, editing
