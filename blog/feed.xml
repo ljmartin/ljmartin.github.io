@@ -168,7 +168,7 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="
      <title>Fast Jaccard Similarities with SimSIMD</title>
      <link>https://ljmartin.github.io/blog/37_fast-jaccard-w-simsimd.html</link>
      <guid isPermaLink="true">https://ljmartin.github.io/blog/37_fast-jaccard-w-simsimd.html</guid>
-     <pubDate>Wed, 08 Jul 2026 00:00:00 +0000</pubDate>
+     <pubDate>Wed, 29 Jul 2026 00:00:00 +0000</pubDate>
      <content:encoded><![CDATA[<h1 id="fast-jaccard-similarities-with-simsimd">Fast Jaccard
 Similarities with SimSIMD</h1>
 <p>There are algorithmic tricks to get the nearest neighbour of a query
