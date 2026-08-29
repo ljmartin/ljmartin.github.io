@@ -1,6 +1,6 @@
 ---
 title: Fast Jaccard Similarities with SimSIMD
-date: 2026-07-08
+date: 2026-07-29
 ---
 # Fast Jaccard Similarities with SimSIMD
 
