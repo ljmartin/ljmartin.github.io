@@ -5,7 +5,7 @@
   <link>https://ljmartin.github.io/</link>
   <description>Compchem side projects and code snippets</description>
   <language>en</language>
-  <lastBuildDate>Sat, 29 Aug 2026 00:00:00 +0000</lastBuildDate>
+  <lastBuildDate>Mon, 31 Aug 2026 00:00:00 +0000</lastBuildDate>
    <item>
      <title>Follow me on RSS!</title>
      <link>https://ljmartin.github.io/blog/36_follow-me-on-rss.html</link>
@@ -246,7 +246,7 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="co"># being the onbits of the respective mol</span></span>
 <span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> make_onbits(mols, fpSize):</span>
 <span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>    fpgen <span class="op">=</span> rdFingerprintGenerator.GetMorganGenerator(</span>
-<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>        radius<span class="op">=</span>radius,</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>        radius<span class="op">=</span><span class="dv">2</span>,</span>
 <span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>        fpSize<span class="op">=</span>fpSize,</span>
 <span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>        includeChirality<span class="op">=</span><span class="va">False</span>,</span>
 <span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>        useBondTypes<span class="op">=</span><span class="va">True</span>,</span>
@@ -307,7 +307,7 @@ arrays for SimSIMD:</p>
 <div class="sourceCode" id="cb3"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> make_fingerprints(smis, fpSize):</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    fpgen <span class="op">=</span> rdFingerprintGenerator.GetMorganGenerator(</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        radius<span class="op">=</span>radius,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        radius<span class="op">=</span><span class="dv">2</span>,</span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        fpSize<span class="op">=</span>fpSize,</span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        includeChirality<span class="op">=</span><span class="va">False</span>,</span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        useBondTypes<span class="op">=</span><span class="va">True</span>,</span>
@@ -329,7 +329,7 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a hr
 <div class="sourceCode" id="cb4"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> make_fingerprints(smis, fpSize):</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    fpgen <span class="op">=</span> rdFingerprintGenerator.GetMorganGenerator(</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>        radius<span class="op">=</span>radius,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>        radius<span class="op">=</span><span class="dv">2</span>,</span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        fpSize<span class="op">=</span>fpSize,</span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        includeChirality<span class="op">=</span><span class="va">False</span>,</span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        useBondTypes<span class="op">=</span><span class="va">True</span>,</span>
