@@ -56,7 +56,7 @@ df['mols'] = np.concatenate(o)
 # being the onbits of the respective mol
 def make_onbits(mols, fpSize):
     fpgen = rdFingerprintGenerator.GetMorganGenerator(
-        radius=radius,
+        radius=2,
         fpSize=fpSize,
         includeChirality=False,
         useBondTypes=True,
@@ -121,7 +121,7 @@ and here's a standalone function for generating binary fingerprint arrays for Si
 ```python
 def make_fingerprints(smis, fpSize):
     fpgen = rdFingerprintGenerator.GetMorganGenerator(
-        radius=radius,
+        radius=2,
         fpSize=fpSize,
         includeChirality=False,
         useBondTypes=True,
@@ -147,7 +147,7 @@ or for sparse fingerprint arrays:
 ```python
 def make_fingerprints(smis, fpSize):
     fpgen = rdFingerprintGenerator.GetMorganGenerator(
-        radius=radius,
+        radius=2,
         fpSize=fpSize,
         includeChirality=False,
         useBondTypes=True,
