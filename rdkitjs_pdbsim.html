@@ -40,10 +40,16 @@
 </style>
 </head>
 
-<script src="https://unpkg.com/@rdkit/rdkit/Code/MinimalLib/dist/RDKit_minimal.js"></script>
+<!-- pinned version: the package moved RDKit_minimal.js from Code/MinimalLib/dist/ to dist/ in 2026.3.6, which 404s the unpinned "latest" URL -->
+<script src="https://unpkg.com/@rdkit/rdkit@2026.9.2/dist/RDKit_minimal.js"></script>
 
 <script>
-  onRuntimeInitialized: initRDKitModule().then(function(instance) {
+  /* RDKit is still needed, but only to draw the query molecule and fingerprint it once.
+     rdkitReady lets the buttons wait for the (7 MB) wasm instead of failing if it is slow. */
+  var RDKitModule = null;
+  var rdkitReady = null;
+
+  onRuntimeInitialized: rdkitReady = initRDKitModule().then(function(instance) {
     RDKitModule = instance;
     /*default is indomethacin*/
     lewDraw('COc1ccc2n(c(C)c(CC(O)=O)c2c1)C(=O)c3ccc(Cl)cc3');
@@ -73,58 +79,101 @@
   }
 
   function lewDraw(text, element="drawing", legend='query mol', inline=false) {
+    if (!RDKitModule) return;   /* wasm not ready yet - the initial drawing will appear when it is */
     var mol = RDKitModule.get_mol(text);
+    if (!mol) return;   /* unparseable SMILES (e.g. while still typing) - keep the old drawing */
     var mdetails = {}
     mdetails['legend'] = legend
     var svg = mol.get_svg_with_highlights(JSON.stringify(mdetails));
+    mol.delete();
     if (svg == "") return;
     var ob = document.getElementById(element);
     if (inline) {
       ob.outerHTML = "<div id='"+element+"' class='column'>" + svg + "</div>";
     } else {
       ob.outerHTML = "<div id='"+element+"'>" + svg + "</div>";
-      mol.delete();
     }
   }
 
-  const details = {"len":512, "radius":2}
-  var tdetails = JSON.stringify(details)
+  /* Morgan (radius 2, 512 bit) fingerprints for every CCD component with 250 <= MW <= 600,
+     precomputed by build_pdbmols.py and shipped in data/pdbmols.csv as "smiles,name,fp".
+     Python RDKit and the RDKitJS wasm give bit-identical fingerprints, so the query
+     fingerprint calculated here is directly comparable to the stored ones. */
+  const FINGERPRINTS_URL = "./data/pdbmols.csv";
+  const FP_BITS = 512;
+  const fpDetails = JSON.stringify({"nBits": FP_BITS, "radius": 2});
 
   function fpMol(text) {
     var mol = RDKitModule.get_mol(text);
-    const fp = mol.get_morgan_fp(tdetails);
+    if (!mol) return null;   /* RDKit could not parse this SMILES */
+    const fp = mol.get_morgan_fp(fpDetails);
     mol.delete();
     return fp;
   }
 
-  const molFps = []
+  /* a 512-bit fingerprint is stored as 128 hex chars, 4 bits per char */
+  const HEX_BITS = {};
+  for (let i = 0; i < 16; i++) {
+    const bits = i.toString(2).padStart(4, "0");
+    HEX_BITS[i.toString(16)] = bits;
+    HEX_BITS[i.toString(16).toUpperCase()] = bits;
+  }
 
-  function fingerprintMols() {
+  function hexToBits(hex) {
+    let bits = "";
+    for (let i = 0; i < hex.length; i++) bits += HEX_BITS[hex[i]];
+    return bits;
+  }
+
+  const molFps = []   /* [smiles, ccd code, fingerprint] */
+
+  /* One async fetch instead of parsing + fingerprinting 34k SMILES in the browser */
+  function loadFingerprints() {
+    const ob = document.getElementById('isFingerprinted');
+    if (location.protocol === 'file:') {
+      /* Browsers block XHR against file:// (opaque origin), so the data file can only be
+         read over http(s). Say so, instead of just failing. */
+      ob.innerText = ' -- cannot read data/pdbmols.csv from a file:// page (browser security rule). ' +
+        'Serve the folder instead: cd into it, run "python3 -m http.server", then open ' +
+        'http://localhost:8000/rdkitjs_pdbsim.html -- ';
+      console.error('pdbmols.csv cannot be read from file:// - serve the folder over http instead');
+      return;
+    }
+    ob.innerText = ' -- loading fingerprints... -- ';
     const xhr = new XMLHttpRequest();
-    xhr.open("GET", "./data/pdbmols.csv");
+    xhr.open("GET", FINGERPRINTS_URL);
     xhr.onload = function () {
-      if (xhr.status === 200) {
-        const data = xhr.responseText;
-        const rows = data.split("\n");
-
-        for (let i = 1; i < rows.length; i++) {
-          const cells = rows[i].split(",");
-          const fp = fpMol(cells[0]);
-          cells.push(fp);
-          molFps.push(cells);
-        }
-        console.log('fingerprinted')
-        var ob = document.getElementById('isFingerprinted');
-        ob.innerText = ' -- mols have been fingerprinted -- '
-      } else {
+      if (xhr.status !== 200) {
         console.error(xhr.statusText);
-      }};
+        ob.innerText = ' -- could not load ' + FINGERPRINTS_URL + ' -- ';
+        return;
+      }
+      const rows = xhr.responseText.split("\n");
+      for (let i = 0; i < rows.length; i++) {
+        const line = rows[i].trim();
+        if (line === "") continue;   /* skip blank lines (e.g. a trailing newline) */
+        const cells = line.split(",");
+        if (cells.length < 3) continue;
+        if (i === 0 && cells[0].toLowerCase() === "smiles") continue;   /* header row */
+        const fp = hexToBits(cells[2]);
+        if (fp.length !== FP_BITS) {   /* truncated/corrupt row */
+          console.warn('skipping bad fingerprint for', cells[1] || cells[0]);
+          continue;
+        }
+        molFps.push([cells[0], cells[1], fp]);
+      }
+      console.log('loaded ' + molFps.length + ' precomputed fingerprints');
+      ob.innerText = ' -- ' + molFps.length + ' PDB mols loaded -- ';
+    };
     xhr.onerror = function () {
       console.error(xhr.statusText);
+      ob.innerText = ' -- could not load ' + FINGERPRINTS_URL + ' -- ';
     };
     xhr.send();
+  }
 
-  };
+  /* the fingerprints load in the background; nothing is computed in the browser */
+  $(document).ready(loadFingerprints);
 
   const tableData = [];
   var table = $(document).ready(function() {
@@ -140,13 +189,23 @@
     });
   });
 
-  function buildTable() {
-    tableData.length = 0;
+  async function buildTable() {
     const input = document.getElementById("smiles_input");
     const text = input.value;
+    if (!RDKitModule) {   /* still downloading the wasm - wait for it rather than throwing */
+      try { await rdkitReady; } catch (e) { alert("RDKit failed to load - please reload the page."); return; }
+    }
     const query_fp = fpMol(text)
-
-    for (let i = 1; i < molFps.length; i++) {
+    if (!query_fp) {
+      alert("RDKit could not parse that SMILES - no similarities calculated.");
+      return;
+    }
+    if (molFps.length === 0) {
+      alert("The fingerprints are still loading (or failed to load) - please try again in a moment.");
+      return;
+    }
+    tableData.length = 0;
+    for (let i = 0; i < molFps.length; i++) {
       const smiles = molFps[i][0];
       const name = molFps[i][1];
       const fp = molFps[i][2];
@@ -177,7 +236,7 @@
   function showPiccies() {
     tableData.sort(function(a,b){return b[2].localeCompare(a[2]);});
     console.log('sorted it')
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < Math.min(12, tableData.length); i++) {
       const smiles = tableData[i][0];
       const name = tableData[i][1];
       lewDraw(smiles, "nearestMol"+i, name, inline=true)
@@ -198,7 +257,7 @@
     <br>
 
   <h1>Find similar PDB ligands</h1>
-  Input a SMILES code for a query molecule above (default is indomethacin). Then click 'Fingerprint Mols' below to parse the SMILES codes of drug-like PDB mols and fingerprint them (it only needs to be pressed once, and takes 15-20s). Afterward, click 'Calculate Similarities' to populate a table of the PDB molecules ordered by similarity to the query. You can change the query and repopulate the table without fingerprinting again.
+  Input a SMILES code for a query molecule above (default is indomethacin). The Morgan fingerprints of every ligand in the Chemical Component Dictionary with mol. wt. 250-600 are downloaded with the page (a few MB, once), so there is nothing to featurise here. Just click 'Calculate Similarities' to populate a table of the PDB molecules ordered by similarity to the query. You can change the query and repopulate the table as often as you like.
   <br>
   <br>
   Below the table, click "Show Pics" to view the top-12 most-similar compounds. You'll need to update these when after recalculating similarities for a new query.
@@ -206,7 +265,7 @@
   </div>
 <br>
 <div class="container">
-  <button id="fp-mols", onclick="fingerprintMols()">Fingerprint Mols</button>
+  <span id="isFingerprinted"></span>
   <button id="calc-sim", onclick="buildTable()">Calculate Similarities</button>
   <table id="myTable" class="cell-border compact stripe", width="50%">
     <thead>
