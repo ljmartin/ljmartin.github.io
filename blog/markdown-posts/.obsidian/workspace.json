@@ -4,21 +4,17 @@
     "type": "split",
     "children": [
       {
-        "id": "a3355fde0749ec4c",
+        "id": "ae0fe13c1b414397",
         "type": "tabs",
         "children": [
           {
-            "id": "56a36e36209f3689",
+            "id": "e1824d4b05f2b777",
             "type": "leaf",
             "state": {
-              "type": "markdown",
-              "state": {
-                "file": "fast-jaccard-w-simsimd.md",
-                "mode": "source",
-                "source": false
-              },
+              "type": "empty",
+              "state": {},
               "icon": "lucide-file",
-              "title": "fast-jaccard-w-simsimd"
+              "title": "New tab"
             }
           }
         ]
@@ -185,6 +181,10 @@
       "bases:Create new base": false
     }
   },
-  "active": "56a36e36209f3689",
-  "lastOpenFiles": []
+  "active": "6dfbdcdf2ec368ab",
+  "lastOpenFiles": [
+    "follow-me-on-rss.md",
+    "drug-like-lacan-csvbase.md",
+    "fast-jaccard-w-simsimd.md"
+  ]
 }
